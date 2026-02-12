@@ -1,0 +1,29 @@
+{
+  "name": "xhs-auto-poster-scheme-a",
+  "version": "1.0.0",
+  "description": "小红书自动发文系统 - 方案 A：完整独立应用",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node --transpile-only src/index.ts",
+    "start": "node dist/index.ts",
+    "crawl": "ts-node --transpile-only src/crawler.ts",
+    "generate": "ts-node --transpile-only src/generator.ts",
+    "publish": "ts-node --transpile-only src/publisher.ts",
+    "playwright:install": "npx playwright install chromium"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0",
+    "playwright": "^1.49.0",
+    "axios": "^1.7.0",
+    "cheerio": "^1.0.0-rc.12",
+    "uuid": "^9.0.1",
+    "zod": "^4.3.6",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.7.0",
+    "ts-node": "^10.9.2"
+  }
+}
