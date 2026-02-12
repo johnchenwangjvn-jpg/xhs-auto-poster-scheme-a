@@ -40,10 +40,11 @@ export class XhsCrawler {
 
     console.log("\n📍 爬取首页热搜...");
     await this.page.goto("https://www.xiaohongshu.com/", {
-      waitUntil: "networkidle",
-    });
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    }).catch(() => console.log("  ⚠️  网页加载超时，继续使用部分数据"));
 
-    await this.page.waitForTimeout(2000);
+    await this.page.waitForTimeout(3000);
 
     // 获取热搜列表（这是一个基础实现，实际选择器可能需要调整）
     const keywords = await this.page.evaluate(() => {
@@ -84,10 +85,11 @@ export class XhsCrawler {
 
     console.log("\n📍 爬取发现页热门话题...");
     await this.page.goto("https://www.xiaohongshu.com/explore", {
-      waitUntil: "networkidle",
-    });
+      waitUntil: "domcontentloaded",
+      timeout: 60000,
+    }).catch(() => console.log("  ⚠️  网页加载超时，继续使用部分数据"));
 
-    await this.page.waitForTimeout(2000);
+    await this.page.waitForTimeout(3000);
 
     const topics = await this.page.evaluate(() => {
       const items: {
@@ -153,11 +155,30 @@ export class XhsCrawler {
    * 合并和排序关键词
    */
   async fetchAllKeywords(): Promise<Keyword[]> {
+    // 先尝试真实爬虫
     const homepageKeywords = await this.crawlHomepageHotKeywords();
     const discoveryTopics = await this.crawlDiscoveryPageTopics();
 
+    let allKeywords = [...homepageKeywords, ...discoveryTopics];
+    
+    // 如果爬虫没有获取到数据，使用模拟数据进行演示
+    if (allKeywords.length === 0) {
+      console.log("\n💡 未能从小红书爬取数据，使用演示数据继续...");
+      allKeywords = [
+        { name: "护肤秘诀", category: "护肤", hotness: 100, count: 12500 },
+        { name: "大学生就业", category: "就业", hotness: 95, count: 10200 },
+        { name: "健康保健", category: "健康", hotness: 90, count: 8900 },
+        { name: "穿搭搭配", category: "穿搭", hotness: 85, count: 7600 },
+        { name: "生活技巧", category: "生活", hotness: 80, count: 6500 },
+        { name: "职场经验", category: "就业", hotness: 75, count: 5800 },
+        { name: "皮肤护理", category: "护肤", hotness: 70, count: 5200 },
+        { name: "工作建议", category: "就业", hotness: 65, count: 4900 },
+        { name: "运动健身", category: "健康", hotness: 60, count: 4600 },
+        { name: "日常分享", category: "生活", hotness: 55, count: 4300 },
+      ];
+    }
+
     // 合并并去重
-    const allKeywords = [...homepageKeywords, ...discoveryTopics];
     const uniqueKeywords = Array.from(
       new Map(allKeywords.map((k) => [k.name, k])).values()
     );
